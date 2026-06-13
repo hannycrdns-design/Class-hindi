@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>नमस्ते Español — Aprende Hindi</title>
+<style>
+  :root {
+    --turmeric: #E8A33D;
+    --mehndi: #2F5233;
+    --marigold: #F4631E;
+    --cream: #FBF3E3;
+    --night: #1F2A24;
+    --rose: #D9536A;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: var(--cream);
+    color: var(--night);
+    min-height: 100vh;
+  }
+
+  .header {
+    background: var(--mehndi);
+    color: var(--cream);
+    padding: 28px 20px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .header::before, .header::after {
+    content: '';
+    position: absolute;
+    width: 200px;
+    height: 200px;
+    border-radius: 50%;
+    background: var(--turmeric);
+    opacity: 0.15;
+  }
+  .header::before { top: -100px; left: -60px; }
+  .header::after { bottom: -120px; right: -40px; background: var(--marigold); }
+
+  .header h1 {
+    font-size: 2rem;
+    font-weight: 800;
+    letter-spacing: 1px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .header .devanagari {
+    font-size: 2.6rem;
+    display: block;
+    color: var(--turmeric);
+    margin-bottom: 6px;
+  }
+
+  .header p {
+    margin-top: 8px;
+    opacity: 0.85;
+    font-size: 0.95rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 24px 16px 60px;
+  }
+
+  /* Stats bar */
+  .stats {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+  .stat {
+    background: white;
+    border-radius: 14px;
+    padding: 10px 18px;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(47,82,51,0.08);
+    border: 2px solid transparent;
+    min-width: 90px;
+  }
+  .stat .num { font-size: 1.4rem; font-weight: 800; color: var(--mehndi); }
+  .stat .label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px; color: #7a8a7e; }
+
+  /* Mode selector */
+  .modes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+    margin-bottom: 30px;
+  }
+  .mode-btn {
+    background: white;
+    border: 3px solid transparent;
+    border-radius: 16px;
+    padding: 18px 12px;
+    cursor: pointer;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--night);
+    transition: all 0.2s ease;
+    box-shadow: 0 3px 10px rgba(47,82,51,0.08);
+    text-align: center;
+  }
+  .mode-btn .icon { font-size: 1.8rem; display: block; margin-bottom: 6px; }
+  .mode-btn:hover { transform: translateY(-3px); box-shadow: 0 6px 16px rgba(47,82,51,0.15); }
+  .mode-btn.active {
+    border-color: var(--marigold);
+    background: linear-gradient(135deg, #fff, #FFF4E6);
+    color: var(--marigold);
+  }
+
+  /* Card area */
+  .card {
+    background: white;
+    border-radius: 24px;
+    padding: 32px 24px;
+    box-shadow: 0 8px 24px rgba(47,82,51,0.1);
+    min-height: 340px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 6px;
+    background: linear-gradient(90deg, var(--turmeric), var(--marigold), var(--rose), var(--mehndi));
+  }
+
+  /* Flashcard mode */
+  .flash-prompt {
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: #9aa89e;
+    margin-bottom: 10px;
+  }
+  .flash-word {
+    font-size: 2.6rem;
+    font-weight: 800;
+    color: var(--night);
+    text-align: center;
+    margin-bottom: 12px;
+  }
+  .flash-devanagari {
+    font-size: 3.2rem;
+    color: var(--marigold);
+    text-align: center;
+    margin-bottom: 10px;
+    font-weight: 700;
+  }
+  .flash-translit {
+    font-size: 1.1rem;
+    color: #7a8a7e;
+    font-style: italic;
+    margin-bottom: 24px;
+  }
+  .flip-btn {
+    background: var(--mehndi);
+    color: white;
+    border: none;
+    padding: 12px 32px;
+    border-radius: 30px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.15s, background 0.2s;
+  }
+  .flip-btn:hover { background: var(--marigold); transform: scale(1.05); }
+
+  .flash-nav {
+    display: flex;
+    gap: 12px;
+    margin-top: 20px;
+  }
+  .nav-btn {
+    background: var(--cream);
+    border: 2px solid var(--mehndi);
+    color: var(--mehndi);
+    padding: 10px 20px;
+    border-radius: 30px;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 0.95rem;
+    transition: all 0.15s;
+  }
+  .nav-btn:hover { background: var(--mehndi); color: white; }
+
+  /* Quiz mode */
+  .quiz-question {
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: #9aa89e;
+    margin-bottom: 8px;
+    text-align: center;
+  }
+  .quiz-word {
+    font-size: 2.2rem;
+    font-weight: 800;
+    margin-bottom: 6px;
+    text-align: center;
+  }
+  .quiz-devanagari {
+    font-size: 2.8rem;
+    color: var(--marigold);
+    font-weight: 700;
+    margin-bottom: 24px;
+    text-align: center;
+  }
+  .quiz-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    width: 100%;
+    max-width: 480px;
+  }
+  .quiz-option {
+    background: var(--cream);
+    border: 3px solid #e6dcc8;
+    border-radius: 14px;
+    padding: 16px 12px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+    color: var(--night);
+  }
+  .quiz-option:hover { border-color: var(--turmeric); transform: translateY(-2px); }
+  .quiz-option.correct { background: #D4EDDA; border-color: var(--mehndi); color: var(--mehndi); }
+  .quiz-option.wrong { background: #FBD8DC; border-color: var(--rose); color: var(--rose); }
+  .quiz-option.disabled { pointer-events: none; opacity: 0.6; }
+
+  .feedback {
+    margin-top: 18px;
+    font-weight: 700;
+    font-size: 1.1rem;
+    min-height: 28px;
+  }
+  .feedback.ok { color: var(--mehndi); }
+  .feedback.no { color: var(--rose); }
+
+  /* Memory match mode */
+  .match-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    width: 100%;
+    max-width: 480px;
+  }
+  .match-card {
+    aspect-ratio: 1;
+    background: var(--mehndi);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: white;
+    text-align: center;
+    padding: 6px;
+    transition: all 0.25s ease;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+    user-select: none;
+  }
+  .match-card.flipped {
+    background: white;
+    color: var(--night);
+    border: 2px solid var(--turmeric);
+    transform: scale(1.03);
+  }
+  .match-card.matched {
+    background: #D4EDDA;
+    color: var(--mehndi);
+    border: 2px solid var(--mehndi);
+    cursor: default;
+  }
+  .match-card.shake {
+    animation: shake 0.4s;
+  }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+
+  .match-status {
+    text-align: center;
+    margin-top: 16px;
+    font-weight: 700;
+    color: var(--mehndi);
+    font-size: 1.05rem;
+  }
+
+  .restart-btn {
+    margin-top: 14px;
+    background: var(--marigold);
+    color: white;
+    border: none;
+    padding: 10px 26px;
+    border-radius: 30px;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 0.95rem;
+  }
+
+  /* category selector */
+  .categories {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .cat-chip {
+    background: white;
+    border: 2px solid #e6dcc8;
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .cat-chip.active {
+    background: var(--turmeric);
+    border-color: var(--turmeric);
+    color: white;
+  }
+
+  @media (max-width: 480px) {
+    .header h1 { font-size: 1.5rem; }
+    .flash-word { font-size: 2rem; }
+    .flash-devanagari, .quiz-devanagari { font-size: 2.3rem; }
+    .match-grid { grid-template-columns: repeat(3, 1fr); }
+    .match-card { font-size: 0.9rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <span class="devanagari">नमस्ते</span>
+  <h1>Español → हिन्दी</h1>
+  <p>Aprende vocabulario hindi jugando — palabras, sonidos y memoria</p>
+</div>
+
+<div class="container">
+
+  <div class="stats">
+    <div class="stat"><div class="num" id="scoreNum">0</div><div class="label">Aciertos</div></div>
+    <div class="stat"><div class="num" id="streakNum">0</div><div class="label">Racha</div></div>
+    <div class="stat"><div class="num" id="totalNum">0</div><div class="label">Palabras vistas</div></div>
+  </div>
+
+  <div class="categories" id="categories"></div>
+
+  <div class="modes">
+    <button class="mode-btn active" data-mode="flash">
+      <span class="icon">🗂️</span> Tarjetas
+    </button>
+    <button class="mode-btn" data-mode="quiz">
+      <span class="icon">❓</span> Quiz
+    </button>
+    <button class="mode-btn" data-mode="match">
+      <span class="icon">🧩</span> Memoria
+    </button>
+  </div>
+
+  <div class="card" id="cardArea"></div>
+
+</div>
+
+<script>
+// === Vocabulario por categorías ===
+const VOCAB = {
+  "Saludos": [
+    { es: "Hola", hi: "नमस्ते", translit: "namaste" },
+    { es: "Gracias", hi: "धन्यवाद", translit: "dhanyavaad" },
+    { es: "Adiós", hi: "अलविदा", translit: "alvida" },
+    { es: "Por favor", hi: "कृपया", translit: "kripaya" },
+    { es: "Sí", hi: "हाँ", translit: "haan" },
+    { es: "No", hi: "नहीं", translit: "nahin" },
+    { es: "Buenos días", hi: "सुप्रभात", translit: "suprabhaat" },
+    { es: "Perdón", hi: "माफ़ कीजिए", translit: "maaf kijiye" },
+  ],
+  "Comida": [
+    { es: "Agua", hi: "पानी", translit: "paani" },
+    { es: "Pan", hi: "रोटी", translit: "roti" },
+    { es: "Arroz", hi: "चावल", translit: "chaaval" },
+    { es: "Leche", hi: "दूध", translit: "doodh" },
+    { es: "Té", hi: "चाय", translit: "chai" },
+    { es: "Manzana", hi: "सेब", translit: "seb" },
+    { es: "Azúcar", hi: "चीनी", translit: "cheeni" },
+    { es: "Sal", hi: "नमक", translit: "namak" },
+  ],
+  "Familia": [
+    { es: "Madre", hi: "माँ", translit: "maa" },
+    { es: "Padre", hi: "पिता", translit: "pita" },
+    { es: "Hermano", hi: "भाई", translit: "bhai" },
+    { es: "Hermana", hi: "बहन", translit: "behen" },
+    { es: "Hijo", hi: "बेटा", translit: "beta" },
+    { es: "Hija", hi: "बेटी", translit: "beti" },
+    { es: "Amigo", hi: "दोस्त", translit: "dost" },
+    { es: "Familia", hi: "परिवार", translit: "parivaar" },
+  ],
+  "Números": [
+    { es: "Uno", hi: "एक", translit: "ek" },
+    { es: "Dos", hi: "दो", translit: "do" },
+    { es: "Tres", hi: "तीन", translit: "teen" },
+    { es: "Cuatro", hi: "चार", translit: "chaar" },
+    { es: "Cinco", hi: "पाँच", translit: "paanch" },
+    { es: "Seis", hi: "छह", translit: "chhah" },
+    { es: "Siete", hi: "सात", translit: "saat" },
+    { es: "Diez", hi: "दस", translit: "das" },
+  ],
+  "Colores": [
+    { es: "Rojo", hi: "लाल", translit: "laal" },
+    { es: "Azul", hi: "नीला", translit: "neela" },
+    { es: "Verde", hi: "हरा", translit: "hara" },
+    { es: "Amarillo", hi: "पीला", translit: "peela" },
+    { es: "Negro", hi: "काला", translit: "kaala" },
+    { es: "Blanco", hi: "सफ़ेद", translit: "safed" },
+    { es: "Naranja", hi: "नारंगी", translit: "naarangi" },
+    { es: "Rosa", hi: "गुलाबी", translit: "gulaabi" },
+  ],
+};
+
+let currentCategory = "Saludos";
+let currentMode = "flash";
+let score = 0;
+let streak = 0;
+let totalSeen = 0;
+
+// flash state
+let flashIndex = 0;
+let flashFlipped = false;
+
+// quiz state
+let quizCurrent = null;
+let quizAnswered = false;
+
+// match state
+let matchCards = [];
+let matchFlipped = [];
+let matchMatchedCount = 0;
+let matchLocked = false;
+
+const scoreNum = document.getElementById('scoreNum');
+const streakNum = document.getElementById('streakNum');
+const totalNum = document.getElementById('totalNum');
+const cardArea = document.getElementById('cardArea');
+const categoriesEl = document.getElementById('categories');
+
+function updateStats() {
+  scoreNum.textContent = score;
+  streakNum.textContent = streak;
+  totalNum.textContent = totalSeen;
+}
+
+// === Categorías ===
+function renderCategories() {
+  categoriesEl.innerHTML = '';
+  Object.keys(VOCAB).forEach(cat => {
+    const chip = document.createElement('div');
+    chip.className = 'cat-chip' + (cat === currentCategory ? ' active' : '');
+    chip.textContent = cat;
+    chip.onclick = () => {
+      currentCategory = cat;
+      flashIndex = 0;
+      flashFlipped = false;
+      renderCategories();
+      render();
+    };
+    categoriesEl.appendChild(chip);
+  });
+}
+
+// === Mode switching ===
+document.querySelectorAll('.mode-btn').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentMode = btn.dataset.mode;
+    render();
+  };
+});
+
+function render() {
+  if (currentMode === 'flash') renderFlash();
+  else if (currentMode === 'quiz') renderQuiz();
+  else renderMatch();
+}
+
+// === FLASHCARDS ===
+function renderFlash() {
+  const list = VOCAB[currentCategory];
+  const item = list[flashIndex];
+
+  cardArea.innerHTML = `
+    <div class="flash-prompt">Tarjeta ${flashIndex + 1} de ${list.length}</div>
+    ${flashFlipped ? `
+      <div class="flash-devanagari">${item.hi}</div>
+      <div class="flash-translit">${item.translit}</div>
+    ` : `
+      <div class="flash-word">${item.es}</div>
+    `}
+    <button class="flip-btn" id="flipBtn">${flashFlipped ? 'Ver español' : 'Ver en हिन्दी'}</button>
+    <div class="flash-nav">
+      <button class="nav-btn" id="prevBtn">← Anterior</button>
+      <button class="nav-btn" id="nextBtn">Siguiente →</button>
+    </div>
+  `;
+
+  document.getElementById('flipBtn').onclick = () => {
+    flashFlipped = !flashFlipped;
+    if (flashFlipped) { totalSeen++; updateStats(); }
+    renderFlash();
+  };
+  document.getElementById('prevBtn').onclick = () => {
+    flashIndex = (flashIndex - 1 + list.length) % list.length;
+    flashFlipped = false;
+    renderFlash();
+  };
+  document.getElementById('nextBtn').onclick = () => {
+    flashIndex = (flashIndex + 1) % list.length;
+    flashFlipped = false;
+    renderFlash();
+  };
+}
+
+// === QUIZ ===
+function newQuizQuestion() {
+  const list = VOCAB[currentCategory];
+  const correctIdx = Math.floor(Math.random() * list.length);
+  const correct = list[correctIdx];
+
+  // pick 3 wrong options
+  let options = [correct];
+  while (options.length < 4) {
+    const candidate = list[Math.floor(Math.random() * list.length)];
+    if (!options.includes(candidate)) options.push(candidate);
+  }
+  // shuffle
+  options.sort(() => Math.random() - 0.5);
+
+  quizCurrent = { correct, options };
+  quizAnswered = false;
+}
+
+function renderQuiz() {
+  if (!quizCurrent || quizAnswered === 'next') newQuizQuestion();
+
+  const { correct, options } = quizCurrent;
+
+  cardArea.innerHTML = `
+    <div class="quiz-question">¿Cómo se dice en hindi...?</div>
+    <div class="quiz-word">${correct.es}</div>
+    <div class="quiz-options">
+      ${options.map((opt, i) => `<div class="quiz-option" data-idx="${i}">${opt.hi}<br><small style="opacity:0.6">${opt.translit}</small></div>`).join('')}
+    </div>
+    <div class="feedback" id="feedback"></div>
+  `;
+
+  document.querySelectorAll('.quiz-option').forEach(el => {
+    el.onclick = () => {
+      if (quizAnswered) return;
+      quizAnswered = true;
+      totalSeen++;
+      const idx = parseInt(el.dataset.idx);
+      const chosen = options[idx];
+      const feedback = document.getElementById('feedback');
+
+      document.querySelectorAll('.quiz-option').forEach(o => o.classList.add('disabled'));
+
+      if (chosen === correct) {
+        el.classList.add('correct');
+        score++;
+        streak++;
+        feedback.textContent = '¡Correcto! ✓ ' + correct.es + ' = ' + correct.hi;
+        feedback.className = 'feedback ok';
+      } else {
+        el.classList.add('wrong');
+        streak = 0;
+        document.querySelectorAll('.quiz-option').forEach(o => {
+          if (options[o.dataset.idx] === correct) o.classList.add('correct');
+        });
+        feedback.textContent = 'Casi... la respuesta correcta es ' + correct.hi + ' (' + correct.translit + ')';
+        feedback.className = 'feedback no';
+      }
+      updateStats();
+
+      setTimeout(() => {
+        quizAnswered = 'next';
+        renderQuiz();
+      }, 1600);
+    };
+  });
+}
+
+// === MEMORY MATCH ===
+function buildMatchDeck() {
+  const list = VOCAB[currentCategory].slice(0, 6); // 6 pairs = 12 cards
+  let cards = [];
+  list.forEach((item, i) => {
+    cards.push({ id: i, type: 'es', text: item.es, pairId: i });
+    cards.push({ id: i, type: 'hi', text: item.hi + ' (' + item.translit + ')', pairId: i });
+  });
+  // shuffle
+  cards.sort(() => Math.random() - 0.5);
+  cards.forEach((c, i) => c.uid = i);
+  return cards;
+}
+
+function renderMatch() {
+  matchCards = buildMatchDeck();
+  matchFlipped = [];
+  matchMatchedCount = 0;
+  matchLocked = false;
+  drawMatch();
+}
+
+function drawMatch() {
+  const list = VOCAB[currentCategory].slice(0, 6);
+  cardArea.innerHTML = `
+    <div class="match-grid">
+      ${matchCards.map(c => `
+        <div class="match-card" data-uid="${c.uid}" data-pair="${c.pairId}">
+          ${c.flipped || c.matched ? c.text : '?'}
+        </div>
+      `).join('')}
+    </div>
+    <div class="match-status">${matchMatchedCount} de ${list.length} pares encontrados</div>
+    ${matchMatchedCount === list.length ? '<button class="restart-btn" id="restartBtn">Jugar otra vez 🔄</button>' : ''}
+  `;
+
+  document.querySelectorAll('.match-card').forEach(el => {
+    el.onclick = () => handleMatchClick(parseInt(el.dataset.uid));
+  });
+
+  const restartBtn = document.getElementById('restartBtn');
+  if (restartBtn) restartBtn.onclick = renderMatch;
+
+  // apply visual classes
+  document.querySelectorAll('.match-card').forEach(el => {
+    const uid = parseInt(el.dataset.uid);
+    const card = matchCards.find(c => c.uid === uid);
+    if (card.matched) el.classList.add('matched');
+    else if (card.flipped) el.classList.add('flipped');
+  });
+}
+
+function handleMatchClick(uid) {
+  if (matchLocked) return;
+  const card = matchCards.find(c => c.uid === uid);
+  if (card.flipped || card.matched) return;
+
+  card.flipped = true;
+  matchFlipped.push(card);
+  drawMatch();
+
+  if (matchFlipped.length === 2) {
+    matchLocked = true;
+    const [a, b] = matchFlipped;
+    totalSeen++;
+    if (a.pairId === b.pairId && a.type !== b.type) {
+      a.matched = true;
+      b.matched = true;
+      matchMatchedCount++;
+      score++;
+      streak++;
+      updateStats();
+      matchFlipped = [];
+      matchLocked = false;
+      setTimeout(drawMatch, 300);
+    } else {
+      streak = 0;
+      updateStats();
+      setTimeout(() => {
+        a.flipped = false;
+        b.flipped = false;
+        matchFlipped = [];
+        matchLocked = false;
+        drawMatch();
+      }, 800);
+    }
+  }
+}
+
+// init
+renderCategories();
+render();
+</script>
+
+</body>
+</html>
